@@ -59,7 +59,7 @@ curl -s -H "Authorization: Bearer $NRP_LLM_TOKEN" https://ellm.nrp-nautilus.io/v
 - What was added or retired: https://nrp.ai/documentation/userdocs/ai/llm-managed/lifecycle/
 - Live health: https://nrp.ai/llm-status
 
-Starting points from the NRP docs (2026-11): `qwen3` for long context and
+Starting points from the NRP docs: `qwen3` for long context and
 multimodal input; `qwen3`, `glm-5`, `deepseek-v4-flash` or `minimax` for
 agentic coding; `gpt-oss` for reproducible general use; `qwen3-embedding` for
 embeddings; `service` when staying up matters more than which model answers
@@ -67,8 +67,8 @@ embeddings; `service` when staying up matters more than which model answers
 
 ## Fair-use limits
 
-From https://nrp.ai/documentation/userdocs/ai/llm-managed/fair-use/ (read
-2026-12-17). Check the page before a large run.
+From https://nrp.ai/documentation/userdocs/ai/llm-managed/fair-use/. Check the
+page before a large run.
 
 | Limit | Value |
 |---|---|
@@ -102,14 +102,14 @@ Design the client for them:
   extra_body={"chat_template_kwargs": {"thinking": False}}          # deepseek-v4-flash
   ```
 
-  These worked on 2026-11-13; switches are model-specific and change with the
-  serving setup, so test one request first.
+  Switches are model-specific and change with the serving setup, so test one
+  request first.
 - **`cache_salt`**: prompts are cached across users of the same model. For
   prompts that must stay private, pass a secret random string of 43 or more
   characters as `extra_body={"cache_salt": ...}`; the price is a cold cache.
 - **Request size**: keep one request body under 4 MiB (images and long
-  documents included). Larger ones failed with HTTP 500 and an empty body on
-  most models when checked in 2026-10.
+  documents included). Larger ones have failed with HTTP 500 and an empty
+  body on most models.
 
 ## Calling the LLM from a Job
 

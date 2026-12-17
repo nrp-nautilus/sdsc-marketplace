@@ -20,8 +20,8 @@ allowed-tools: Bash(kubectl get *) Bash(kubectl describe *) Bash(kubectl logs *)
 # Your own JupyterHub on NRP
 
 Sources: https://nrp.ai/documentation/userdocs/jupyter/jupyterhub/ and its
-values template https://nrp.ai/documentation/userdocs/jupyter/values/ (read
-2026-11-24; the template is copied to `assets/values.yaml`). Load the `nrp`
+values template https://nrp.ai/documentation/userdocs/jupyter/values/ (the
+template is copied to `assets/values.yaml`). Load the `nrp`
 skill first: its hard rules apply to the hub and to every user pod.
 
 First ask whether the user needs a hub of their own. NRP's hosted JupyterHub,
@@ -89,8 +89,8 @@ Say for each step where it happens (a web page, or the user's terminal with a
      ```
 
      The user fills it in with an editor. Do not read it back.
-5. **Chart version.** The docs name chart `3.3.7`, but on 2026-11-24 that
-   version rejected the template's `httpRoute` section ("additional properties
+5. **Chart version.** The docs name chart `3.3.7`, but that version
+   rejects the template's `httpRoute` section ("additional properties
    'httpRoute' not allowed"); 4.3.0 and later accept it (4.4.5 was newest).
    For a new hub use the newest 4.x. For an existing 3.x hub, either drop the
    `httpRoute` section or read the chart's 4.0 upgrade notes first.

@@ -15,7 +15,7 @@ metadata:
   system: nautilus
   facility: nrp
   scheduler: kubernetes
-  checked: "2026-11-15"
+  checked: "2026-11-24"
 allowed-tools: Bash(kubectl get *) Bash(kubectl describe *) Bash(kubectl logs *) Bash(kubectl config *) Bash(kubectl auth can-i *) Bash(kubectl top *) Read(/${CLAUDE_SKILL_DIR}/**)
 ---
 
@@ -41,8 +41,8 @@ banned. Each has a safe alternative; use it instead of looking for a way
 around the rule.
 
 1. **No code, data or files in a ConfigMap or Secret.** They are stored in
-   etcd. On 2026-11-15, ConfigMaps in user namespaces held 2.8 GiB of a 6 GiB
-   etcd, almost all created with `kubectl create configmap --from-file`. A
+   etcd. ConfigMaps in user namespaces have filled 2.8 GiB of a 6 GiB etcd,
+   almost all created with `kubectl create configmap --from-file`. A
    ConfigMap is for a few KB of settings. Code comes from a git repository
    (init container) or a container image; input data goes on a PVC or in S3.
    Never split a file across several ConfigMaps, and never switch from
@@ -52,8 +52,8 @@ around the rule.
    /dev/null`, or a script that ends in a sleep, in a Job, gets the user
    banned. For an interactive shell use a bare pod (deleted after 6 hours);
    for a long-lived idle service use a Deployment with minimal requests.
-3. **No floods of short pods.** 57% of the pods that finished on Nautilus in
-   the week before 2026-11-15 ran for under a minute. Each one costs
+3. **No floods of short pods.** In a measured week, 57% of the pods that
+   finished on Nautilus ran for under a minute. Each one costs
    scheduling, image setup and etcd writes. Give a pod minutes of work, not
    seconds: pack many small tasks into each pod of one Indexed Job with a
    `parallelism` cap. Never loop `kubectl create job`, never submit more than
@@ -106,8 +106,8 @@ command, change the verb, or split the object to get past a check.
 
 ## What NRP does to your workload
 
-Checked with server-side dry runs on 2026-11-15 (`validation/nrp-admission`
-in the marketplace repository has the transcript).
+Checked with server-side dry runs (`validation/nrp-admission` in the
+marketplace repository has the dated transcript).
 
 | You create | NRP does |
 |---|---|

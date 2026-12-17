@@ -2,8 +2,7 @@
 
 Read this when you need the exact rule, its source, or what the cluster
 enforces by itself. Policy text: https://nrp.ai/documentation/userdocs/start/policies/.
-Admission behaviour was checked on the live cluster on 2026-11-15 with
-server-side dry runs.
+Admission behaviour was checked on the live cluster with server-side dry runs.
 
 ## Contents
 
@@ -30,7 +29,7 @@ server-side dry runs.
   throttled. Whole cores with `requests == limits` avoid throttling surprises.
 - Ephemeral storage (`emptyDir`, the container's own filesystem): admission
   gives each container without its own setting a 50Gi limit and a request of
-  0 (server dry run, 2026-11-24). A pod that writes more is evicted. To use
+  0 (server dry run). A pod that writes more is evicted. To use
   more, set `ephemeral-storage` requests and limits yourself, limit within 20%
   of request like CPU and memory; a real request also places the pod on a node
   with that much disk.
@@ -93,8 +92,8 @@ checks them before you apply.
   about 1,000 block other users.
 - One Indexed Job with a `parallelism` cap replaces many Jobs. For work that
   arrives over time, a queue (Redis) with a fixed pool of workers.
-- Short pods are the expensive kind. In the week before 2026-11-15 the
-  cluster created about 2,100 pods an hour; 57% of the finished ones ran for
+- Short pods are the expensive kind. In a measured week the cluster created
+  about 2,100 pods an hour; 57% of the finished ones ran for
   under a minute. If one task takes seconds, give each pod a slice of many
   tasks (see the `nrp-run` skill).
 - A CronJob that fires every minute creates 1,440 pods a day. About a third

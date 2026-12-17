@@ -1,7 +1,7 @@
 # Exposing Services on NRP
 
-Source: https://nrp.ai/documentation/userdocs/running/ingress/ (read
-2026-11-24). Namespaces named below were checked on the cluster that day.
+Source: https://nrp.ai/documentation/userdocs/running/ingress/. Namespaces
+named below were checked on the cluster.
 
 ---
 
@@ -13,7 +13,7 @@ Source: https://nrp.ai/documentation/userdocs/running/ingress/ (read
 | Your own domain | The same Ingress with a TLS Secret, or a cert-manager `Issuer` + `Certificate` (Let's Encrypt) |
 | Pods in other namespaces to connect | A NetworkPolicy in your namespace (below) |
 | A non-HTTP TCP port from outside | Not by default: ask in NRP support first |
-| `LoadBalancer` or `NodePort` Service | Rejected for user namespaces (server dry run, 2026-11-15). Public VIPs are assigned by NRP admins: ask in NRP support |
+| `LoadBalancer` or `NodePort` Service | Rejected for user namespaces (server dry run). Public VIPs are assigned by NRP admins: ask in NRP support |
 
 Ingress annotations: only `haproxy-ingress.github.io/...` or
 `ingress.kubernetes.io/...` keys (HAProxy Ingress:

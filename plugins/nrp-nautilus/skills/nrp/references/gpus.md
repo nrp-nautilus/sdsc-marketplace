@@ -102,7 +102,7 @@ it for work that checkpoints to a PVC or S3 and restarts cleanly (with a Job
 ## Grace Hopper (GH200, arm64)
 
 GH200 nodes are arm64 and carry the taint `nautilus.io/hardware=arm64:NoSchedule`
-(checked on the cluster 2026-11-15; the older key `nautilus.io/arm64` no longer
+(checked on the cluster; the older key `nautilus.io/arm64` no longer
 exists on any node). Use an arm64 image (for example
 `nvidia/cuda:12.4.1-cudnn-devel-ubuntu22.04`, which is multi-arch) and select
 the architecture. NRP's admission webhook then adds the toleration for you:

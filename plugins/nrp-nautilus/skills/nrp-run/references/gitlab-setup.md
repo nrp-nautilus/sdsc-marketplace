@@ -2,10 +2,9 @@
 
 Read this when the user wants to build images in NRP GitLab (or push them to
 NRP's registry) and has not set it up, or asks to connect their namespace to
-GitLab. Clone addresses and the SSH port were checked against
-gitlab.nrp-nautilus.io on 2026-11-24, the sign-in options on 2026-12-17; the steps for the GitLab agent
-follow https://nrp.ai/documentation/userdocs/development/k8s-integration/ of
-that day.
+GitLab. Sign-in options, clone addresses and the SSH port were checked against
+gitlab.nrp-nautilus.io; the steps for the GitLab agent follow
+https://nrp.ai/documentation/userdocs/development/k8s-integration/.
 
 ## Contents
 
@@ -47,8 +46,8 @@ that day.
 
 ## 1. Account
 
-In the browser: https://gitlab.nrp-nautilus.io. On 2026-12-17 the sign-in page
-offered **Authentik** (the nrp.ai account, the same CILogon login as nrp.ai)
+In the browser: https://gitlab.nrp-nautilus.io. The sign-in page offers
+**Authentik** (the nrp.ai account, the same CILogon login as nrp.ai)
 next to **GitHub**, **Google** and **GitLab.com**, and no **Register** link.
 New users sign in with **Authentik**. The options have been changing, so ask
 the user to open the page and tell you which ones it shows, rather than

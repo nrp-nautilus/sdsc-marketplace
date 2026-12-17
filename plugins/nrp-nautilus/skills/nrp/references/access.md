@@ -105,8 +105,8 @@ Roles and RoleBindings.
 
 - Worth it when you hold broad rights (namespace admin, many namespaces, cluster
   staff), for an agent that runs unattended, and for any agent that runs inside
-  the cluster. Since 2026-11-07 the `default` ServiceAccount has no API token,
-  so a pod that calls the Kubernetes API needs its own ServiceAccount anyway.
+  the cluster. The `default` ServiceAccount has no API token, so a pod that
+  calls the Kubernetes API needs its own ServiceAccount anyway.
 - Do not bind it to `edit` or `admin`: on NRP `edit` can impersonate every
   ServiceAccount in the namespace. Grant the verbs the agent needs (Jobs, pod
   logs) and leave out ConfigMaps and Secrets.

@@ -1,7 +1,7 @@
 # Zero to JupyterHub values for NRP Nautilus: the template from
 # https://nrp.ai/documentation/userdocs/jupyter/values/ , copied unchanged on 2026-11-24.
 # Put client_id, client_secret and proxy.secretToken in secret-values.yaml (SKILL.md, step 4), not here.
-# httpRoute needs chart 4.3.0 or later; chart 3.3.7 rejects it (helm template, 2026-11-24).
+# httpRoute needs chart 4.3.0 or later; chart 3.3.7 rejects it (checked with helm template).
 
 hub:
   config:

@@ -14,7 +14,7 @@ metadata:
   system: nautilus
   facility: nrp
   scheduler: kubernetes
-  checked: "2026-11-15"
+  checked: "2026-11-24"
 allowed-tools: Bash(kubectl get *) Bash(kubectl describe *) Bash(kubectl logs *) Bash(kubectl config *) Bash(kubectl auth can-i *) Bash(kubectl top *) Bash(kubectl wait *) Read(/${CLAUDE_SKILL_DIR}/**)
 ---
 

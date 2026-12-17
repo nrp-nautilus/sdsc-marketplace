@@ -94,6 +94,7 @@ Neither replaces admission control on the cluster: an agent that talks to the AP
 
 - [`validation/nrp-admission/`](validation/nrp-admission) — dated transcripts of what Nautilus' admission does, from server-side dry runs.
 - [`tests/`](tests) — unit tests for the preflight script.
+- [`CHANGELOG.md`](CHANGELOG.md) — versions, and when the facts the skills rely on were checked.
 
 ## Check
 
