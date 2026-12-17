@@ -31,6 +31,16 @@ that day.
   in a command line you write, a file or a manifest.
 - Check each step yourself before going on, where you can (the checks below).
   If a check fails, fix that step before the next one.
+- If a step still fails after one fix, or the screens do not match this guide
+  (GitLab changes its menus), stop guessing and give the user the NRP docs page
+  for that step: https://nrp.ai/documentation/userdocs/development/gitlab/
+  (account, project, CI, registry),
+  https://nrp.ai/documentation/userdocs/development/private-repos/ (private
+  projects and pull secrets),
+  https://nrp.ai/documentation/userdocs/development/k8s-integration/ (the GitLab
+  agent). If the docs do not settle it, NRP support: https://nrp.ai/contact/.
+  Meanwhile, if the dependencies install in a minute or two, the run can go
+  ahead with a stock image and an install at start.
 - Do only the steps the user needs. Building one image needs steps 1 to 4;
   step 5 only for a private project, step 6 only for docker, step 7 only if
   they want CI to deploy.

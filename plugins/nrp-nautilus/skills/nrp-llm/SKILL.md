@@ -68,12 +68,12 @@ embeddings; `service` when staying up matters more than which model answers
 ## Fair-use limits
 
 From https://nrp.ai/documentation/userdocs/ai/llm-managed/fair-use/ (read
-2026-11-14). Check the page before a large run.
+2026-12-17). Check the page before a large run.
 
 | Limit | Value |
 |---|---|
 | Output tokens per minute, per token and model | 48,000; above it the gateway returns HTTP 429 |
-| Concurrent requests per user: `kimi`, `glm-5` | 2 |
+| Concurrent requests per user: `glm-5` | 2 |
 | Concurrent requests per user: `minimax`, `qwen3-small`, `gemma`, `gemma-small` | 8 |
 | Concurrent requests per user: `qwen3`, `deepseek-v4-flash`, `service`, `gpt-oss`, `qwen3-embedding` | 16 |
 | A request using 35% or more of the model's context | 1 at a time; all concurrent requests together stay under 35% of the context |
