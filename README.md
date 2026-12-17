@@ -15,7 +15,7 @@ Skills follow the [Agent Skills specification](https://agentskills.io/specificat
 
 | Plugin | System | Skills |
 |---|---|---|
-| [`nrp-nautilus`](plugins/nrp-nautilus) | National Research Platform, Nautilus Kubernetes cluster | `nrp` (access, hard rules, policies, GPUs, storage, preflight check), `nrp-run` (your code to a running Job, images, GitLab setup), `nrp-jupyterhub` (your own JupyterHub for a class or group), `nrp-llm` (managed LLM endpoint), `kubernetes` (Jobs, Indexed Jobs, troubleshooting for Slurm/PBS users) |
+| [`nrp-nautilus`](plugins/nrp-nautilus) | National Research Platform, Nautilus Kubernetes cluster | `nrp` (access, hard rules, policies, GPUs, storage, preflight check), `nrp-run` (your code to a running Job, images, GitLab setup), `nrp-deploy-jupyterhub` (your own JupyterHub for a class or group), `nrp-llm` (managed LLM endpoint), `kubernetes` (Jobs, Indexed Jobs, troubleshooting for Slurm/PBS users) |
 
 Other SDSC systems (Expanse, Voyager, ...) are not covered yet.
 

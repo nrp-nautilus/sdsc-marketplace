@@ -15,12 +15,12 @@ The `nrp` skill summarizes the public NRP user documentation (https://nrp.ai/doc
 tutorial materials (https://github.com/nrp-nautilus/7nrp). Gatekeeper constraints were checked against the live
 Nautilus cluster in October 2026; `validation/nrp-admission/` holds dated transcripts of those checks.
 
-## `nrp-run`, `nrp-llm` and `nrp-jupyterhub`
+## `nrp-run`, `nrp-llm` and `nrp-deploy-jupyterhub`
 
 Written from the NRP documentation pages each skill links. Two files are copied unchanged from that
 documentation, apart from the comment lines at their top:
 
 - `nrp-run/assets/templates/gitlab-ci-kaniko.yml`, from https://nrp.ai/documentation/userdocs/development/gitlab/
   (step 3), copied 2026-11-24.
-- `nrp-jupyterhub/assets/values.yaml`, from https://nrp.ai/documentation/userdocs/jupyter/values/, copied
+- `nrp-deploy-jupyterhub/assets/values.yaml`, from https://nrp.ai/documentation/userdocs/jupyter/values/, copied
   2026-11-24.

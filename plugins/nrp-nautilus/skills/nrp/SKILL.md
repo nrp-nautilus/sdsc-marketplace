@@ -30,7 +30,7 @@ every object you create lives in one control-plane database (etcd) that the
 whole cluster shares.
 
 Related skills: `nrp-run` (take a user's code to a running Job),
-`nrp-jupyterhub` (a JupyterHub of one's own for a class or group), `nrp-llm`
+`nrp-deploy-jupyterhub` (a JupyterHub of one's own for a class or group), `nrp-llm`
 (the managed LLM endpoint), `kubernetes` (general Kubernetes for people coming
 from Slurm or PBS).
 

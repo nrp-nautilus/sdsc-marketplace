@@ -1,5 +1,5 @@
 ---
-name: nrp-jupyterhub
+name: nrp-deploy-jupyterhub
 description: >-
   Deploy and run your own JupyterHub on NRP Nautilus for a class, lab, workshop
   or research group, with the Zero to JupyterHub Helm chart. Use when the user
