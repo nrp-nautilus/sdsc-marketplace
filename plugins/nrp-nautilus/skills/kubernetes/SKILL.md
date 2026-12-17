@@ -59,11 +59,11 @@ Prefer one Indexed Job with a `parallelism` cap over thousands of Jobs.
 | `kubectl get jobs,pods -n <ns>` | List jobs and pods |
 | `kubectl get pods -l job-name=<job> -w` | Watch the pods of one Job |
 | `kubectl describe pod <pod>` | Scheduling decisions, state, recent events |
-| `kubectl logs <pod> [-c <container>] [-f] [--previous]` | Container output |
-| `kubectl logs -l job-name=<job> --tail=50` | Output of every pod of a Job |
+| `kubectl logs <pod> [-c <container>] [-f] [--previous]` | Container output (`--previous`: the instance before a restart) |
+| `kubectl logs -l job-name=<job> --prefix --tail=50` | Last 50 lines of every pod of a Job, labeled by pod |
 | `kubectl get events --sort-by=.metadata.creationTimestamp` | Namespace timeline |
 | `kubectl exec -it <pod> -- bash` | Shell in a running container |
-| `kubectl cp <ns>/<pod>:/path ./local` | Copy files out (needs `tar` in the image) |
+| `kubectl cp <ns>/<pod>:/path ./local` | Copy small files out (needs `tar` in the image; a couple of MB at most on NRP) |
 | `kubectl wait --for=condition=complete job/<job> --timeout=1h` | Block until done |
 | `kubectl delete job <job>` | Cancel a Job and its pods |
 | `kubectl get nodes -L <label>` | Show a node label as a column |
@@ -140,7 +140,7 @@ Full template: `assets/templates/indexed-job.yaml`.
 - **PVC** is persistent storage that outlives pods. `ReadWriteOnce` volumes mount on one node at a time; `ReadWriteMany` (CephFS, NFS) can be mounted by many pods.
 - **Object storage (S3)** is usually best for inputs and results moved to and from your machine.
 - Code from git: clone it in an `initContainer` into an `emptyDir`, then run it in the main container.
-- Local files to a Job: put them on a PVC through a helper pod (`kubectl cp`), then mount the PVC in the Job. Never in a ConfigMap (see below).
+- Local files to a Job: a couple of MB at most go on a PVC through a helper pod (`kubectl cp`, which streams through the API server); anything larger through S3, or the pod pulls it from where it already is. Never in a ConfigMap (see below).
 
 See `references/storage-and-data.md`.
 
@@ -160,7 +160,7 @@ can read Secrets in the namespace can read their values.
 | You want to ship | Use | Not |
 |---|---|---|
 | Your code | Git repo cloned by an init container, or a container image | ConfigMap with `--from-file=script.py` |
-| Input data, models, archives | PVC filled with `kubectl cp` through a helper pod, or S3 | ConfigMap, Secret, base64 in env vars |
+| Input data, models, archives | S3, or pulled by the pod from where it is; `kubectl cp` to a PVC only for a couple of MB | ConfigMap, Secret, base64 in env vars |
 | A file over 1 MiB | PVC or S3 | Several ConfigMaps holding the pieces |
 | Settings (a few KB of YAML/INI/env) | ConfigMap | — |
 
@@ -178,7 +178,7 @@ More than ~100 KB means it holds code or data.
 | `OOMKilled` (exit 137) | Memory limit too low | `kubectl describe pod` → `Last State`; raise `memory` |
 | `admission webhook … denied` on apply | Cluster policy (missing limits, ratio, forbidden field) | Read the message; fix the manifest |
 | `Forbidden` | No RBAC permission in that namespace | `kubectl auth can-i …`; check `-n` |
-| Job `Failed`, `BackoffLimitExceeded` | All retries failed | Logs of the failed pods |
+| Job `Failed`, `BackoffLimitExceeded` | All retries failed | `kubectl logs -l job-name=<job> --prefix --tail=-1` (failed pods keep their logs) |
 | Job `DeadlineExceeded` | `activeDeadlineSeconds` reached | Raise it or split the work |
 
 More: `references/troubleshooting.md`.

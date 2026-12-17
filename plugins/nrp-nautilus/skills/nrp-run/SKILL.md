@@ -26,6 +26,11 @@ The path is always the same: understand the work, get the **code** and its
 the results and clean up. Load the `nrp` skill first: its hard rules apply to
 every step here.
 
+When a step is the user's to do (a web page, a command in their own terminal,
+a token), say where it happens every time: the full URL, or a `cd` to the
+folder's absolute path before the command. Passwords and tokens are typed by
+the user, at a prompt that hides them, never in the chat.
+
 ## 1. Find out what the work is
 
 Read the code before asking. Then confirm what you could not tell:
@@ -60,21 +65,31 @@ today: the next version is bigger, and every version stays in etcd.
 - A few small packages: `pip install -r requirements.txt` at the start of the
   command is acceptable. It reruns in every pod.
 - Build an image when installation takes minutes, needs a compiler, or the
-  Job has many pods. Ask the user how: NRP GitLab CI is the recommended way
-  (it builds on NRP and needs nothing installed locally), and docker on their
-  own machine is fine if they already use it. Both, and what each needs:
+  Job has many pods. How depends on what the user already has: code in a
+  project on NRP GitLab → that project's CI; docker on their machine → docker;
+  neither → offer to walk them through NRP GitLab setup
+  (`references/gitlab-setup.md`). The order and both builds:
   `references/images.md`.
 - Pin a tag (`:v3`, a commit SHA), never `:latest`, so reruns get the same image.
 
 ## 4. Data in, results out
 
-| Size | Use |
+`kubectl cp` and `kubectl exec` carry **a couple of megabytes at most**: they
+go through the API server, whose slow link every user shares.
+
+| The data | Use |
 |---|---|
-| Up to a few GB, from the user's machine | A PVC filled through a helper pod with `kubectl cp`: the storage reference of the `nrp` skill, section "Getting Local Files to a Job" |
-| Tens of GB and more, or data other sites read | Ceph S3; the Job reads and writes it directly |
+| A couple of MB or less, on the user's machine | A PVC filled through a helper pod with `kubectl cp` |
+| Already online (a URL, git, a cloud drive, another server) | The Job pulls it at start (`curl`, `git clone`, `rclone`, `scp`), credentials in a Secret the user creates |
+| More than a couple of MB on the user's machine | Ceph S3: the user uploads, the Job reads the bucket. NRP Nextcloud for users who want a drag-and-drop folder |
 | Already on a PVC or in S3 | Mount it or pass the URL; put the Job in the same region |
 
-Results always go to a PVC or S3. The pod's own filesystem disappears with
+Details for each: the storage reference of the `nrp` skill, section "Getting
+Files In and Out". When the task moves more than a couple of MB, ask the user
+at the start for an S3 key (https://nrp.ai/s3token/); they keep it in their
+own rclone or AWS profile and create the Secret themselves.
+
+Results always go to S3 or a PVC. The pod's own filesystem disappears with
 the pod, and NRP deletes a finished Job and its logs after one day.
 
 ## 5. Size the request from a small run
@@ -132,7 +147,9 @@ long Job waste it.
 
 ## 9. Collect and clean up
 
-Copy results from the PVC (helper pod and `kubectl cp`) or read them from S3.
+Bring results back from S3, or from the PVC through a helper pod and
+`kubectl cp` if they are a couple of MB at most (larger: a pod copies them to
+S3 first).
 Then delete the Job if it is still there, any helper pods, and PVCs the user
 no longer needs. Report what ran, what it used, and where the results are.
 
@@ -157,6 +174,7 @@ no longer needs. Report what ran, what it used, and where the results are.
 - `assets/templates/job-sweep.yaml` — Indexed Job that packs several tasks into each pod.
 - `assets/templates/gitlab-ci-kaniko.yml` — the NRP docs' `.gitlab-ci.yml` that builds the project's Dockerfile.
 - `references/images.md` — choosing GitLab CI or local docker, building, private registries, arm64.
+- `references/gitlab-setup.md` — walking a user through NRP GitLab step by step: account, project, SSH, pushing, pull secret, registry login, connecting the namespace.
 
 ## Docs
 

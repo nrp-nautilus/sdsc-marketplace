@@ -6,7 +6,8 @@ description: >-
   (Job, pod, Deployment, CronJob, ConfigMap, PVC), when setting up access
   (CILogon, kubelogin, nrp.ai/config, namespaces), when choosing GPUs
   (gpu.product affinity, nvidia.com/a100, opportunistic) or Ceph storage and
-  S3, and when an apply is rejected by Gatekeeper, a quota such as
+  S3, when moving data in or out, when exposing a service (Ingress,
+  NetworkPolicy), and when an apply is rejected by Gatekeeper, a quota such as
   low-priority-ban, or the nautilus admission webhook ("Need toleration key").
 compatibility: Requires kubectl and the kubelogin (oidc-login) plugin on the local machine, an NRP account, and membership in an NRP namespace. No login node or SSH is involved. scripts/nrp_preflight.py needs Python 3.9+.
 metadata:
@@ -28,7 +29,8 @@ Everything you request is unavailable to others until it is released, and
 every object you create lives in one control-plane database (etcd) that the
 whole cluster shares.
 
-Related skills: `nrp-run` (take a user's code to a running Job), `nrp-llm`
+Related skills: `nrp-run` (take a user's code to a running Job),
+`nrp-jupyterhub` (a JupyterHub of one's own for a class or group), `nrp-llm`
 (the managed LLM endpoint), `kubernetes` (general Kubernetes for people coming
 from Slurm or PBS).
 
@@ -72,10 +74,12 @@ around the rule.
    is `Pending` on an untolerated taint, tell the user which taint.
 6. **Never force-delete** (`kubectl delete --force --grace-period=0`). A pod
    stuck `Terminating` needs an admin: ask in NRP support.
-7. **Never set `CUDA_VISIBLE_DEVICES`** (rejected), and set
-   `priorityClassName` only to `opportunistic` or `opportunistic2`, or not at
-   all. Other classes fail with `exceeded quota: low-priority-ban` or
-   `high-priority-ban`.
+7. **Never set `CUDA_VISIBLE_DEVICES`** (rejected). Leave
+   `priorityClassName` unset unless there is a reason; users may set only
+   `armada-default`, `owner-no-preempt`, `opportunistic` or `opportunistic2`.
+   `opportunistic` (or `opportunistic2`) is how anyone runs on A100, H100, H200
+   or GH200 without a reservation, preemptible at any time. Other classes fail
+   with `exceeded quota: low-priority-ban` or `high-priority-ban`.
 8. **No protected data.** NRP is not suitable for HIPAA, PID, FISMA or FERPA
    data, is not an archive, and is for non-commercial use.
 
@@ -113,10 +117,13 @@ in the marketplace repository has the transcript).
 | A Job or Deployment without CPU and memory requests and a memory limit | Rejects it. |
 | A Job with a limit above 1.2x its request | Warns; it is still a policy violation. |
 | A pod selecting `kubernetes.io/arch: arm64` | Adds the `nautilus.io/hardware=arm64` toleration for you. |
-| A DaemonSet, a LoadBalancer or NodePort Service, `nodeName` | Rejects it. Expose HTTP with an Ingress. |
+| A DaemonSet, a LoadBalancer or NodePort Service, `nodeName` | Rejects it. Expose HTTP with an Ingress (`ingressClassName: haproxy`; annotations `haproxy-ingress.github.io` or `ingress.kubernetes.io`, never `haproxy.org`). Non-HTTP ports: ask NRP support. |
 
-Pods in other namespaces cannot connect to yours unless a NetworkPolicy in
-your namespace allows them; the connection times out.
+Pods in other namespaces, NRP's hosted JupyterHub, Coder and GitLab CI jobs
+included, cannot connect to yours unless a NetworkPolicy in your namespace
+allows them; the connection times out. A NetworkPolicy is not
+authentication: the service still needs its own password or token. Ingress,
+own domains and NetworkPolicies: `references/services.md`.
 
 ## Access
 
@@ -176,9 +183,12 @@ four runs without quota under `priorityClassName: opportunistic`, where the pod
 | Environments, many small files, databases (one pod) | Block PVC, `ReadWriteOnce`: `rook-ceph-block` and its regional variants |
 | Large files, checkpoints, data shared by many pods | CephFS PVC, `ReadWriteMany`: `rook-cephfs` and its regional variants. No conda or pip installs on it |
 | Data exchange with your machine, very large datasets | Ceph S3: `https://s3-west.nrp-nautilus.io` (also `s3-central`, `s3-east`) |
-| Scratch inside a pod | `emptyDir`; above 50Gi set an `ephemeral-storage` request or the pod is evicted |
+| Scratch inside a pod | `emptyDir`. Admission gives each container a 50Gi `ephemeral-storage` limit; for more, set the request and limit yourself, limit within 20% of request |
 
 Put compute in the region of its storage (`topology.kubernetes.io/region`).
+`kubectl cp` and `kubectl exec` carry a couple of MB at most (they go through
+the API server); bigger transfers use S3 or are pulled by the pod itself:
+`references/storage.md`, "Getting Files In and Out".
 Delete many files with `find <dir> -type f -delete`, not `rm -rf`. Storage
 classes, S3 clients and moving files in and out: `references/storage.md`.
 
@@ -200,4 +210,5 @@ deadline, a TTL): `job-cpu.yaml`, `job-gpu.yaml`, `job-indexed.yaml`,
 - `references/policies.md` — every policy with its source, what admission enforces, taints, priority classes.
 - `references/gpus.md` — GPU selection, special resources, opportunistic priority, arm64, CUDA labels.
 - `references/storage.md` — storage classes by region, S3, getting files in and out.
+- `references/services.md` — Ingress, own domains and certificates, NetworkPolicies for other namespaces.
 - `scripts/nrp_preflight.py` — run it on every manifest before applying (`--rules` lists what it checks).

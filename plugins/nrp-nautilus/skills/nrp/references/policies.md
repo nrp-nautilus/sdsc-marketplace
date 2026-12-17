@@ -28,8 +28,12 @@ server-side dry runs.
   sensible limits (Burstable QoS).
 - A container over its memory limit is OOMKilled; over its CPU limit it is
   throttled. Whole cores with `requests == limits` avoid throttling surprises.
-- Scratch on `emptyDir` above 50Gi per container needs an `ephemeral-storage`
-  request, or the pod can be evicted.
+- Ephemeral storage (`emptyDir`, the container's own filesystem): admission
+  gives each container without its own setting a 50Gi limit and a request of
+  0 (server dry run, 2026-11-24). A pod that writes more is evicted. To use
+  more, set `ephemeral-storage` requests and limits yourself, limit within 20%
+  of request like CPU and memory; a real request also places the pod on a node
+  with that much disk.
 
 ## What admission enforces
 
@@ -101,6 +105,8 @@ checks them before you apply.
 
 ## Priority classes
 
+Source: https://nrp.ai/documentation/userdocs/running/priority-classes/
+
 Leave `priorityClassName` unset. The only values users may set:
 
 | Class | Use |
@@ -131,7 +137,7 @@ tolerations get a user banned.
 - Request a GPU only if the code uses it, and more than one only when one is near 100% used.
 - More than **50 GPUs**: present the plan in NRP support first.
 - A100 quota is **0** for every namespace by default; request access at https://nrp.ai/reservations.
-- H100, H200 and GH200 are not requestable; they are reachable only as `opportunistic`.
+- H100, H200 and GH200 cannot be targeted directly: their quota is 0 and there is no request form. Run on them with `priorityClassName: opportunistic` (or `opportunistic2`), which needs no quota; the pod can be preempted at any time.
 
 ## Large CPU-only work
 

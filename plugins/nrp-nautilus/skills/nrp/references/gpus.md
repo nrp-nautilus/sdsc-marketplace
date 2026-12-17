@@ -69,14 +69,14 @@ These GPUs are scheduled by their own resource name, not `nvidia.com/gpu`:
 
 | GPU | Key | Access |
 |---|---|---|
-| NVIDIA A100 | `nvidia.com/a100` | Quota 0 by default; request through the A100 access form |
+| NVIDIA A100 | `nvidia.com/a100` | Quota 0 by default; request through the A100 access form (https://nrp.ai/reservations), or `opportunistic` without it |
 | A100 MIG 1g.10gb | `nvidia.com/mig-small` | — |
 | NVIDIA A40 | `nvidia.com/a40` | — |
 | NVIDIA RTX A6000 | `nvidia.com/rtxa6000` | — |
 | NVIDIA Quadro RTX 8000 | `nvidia.com/rtx8000` | — |
-| NVIDIA H100 | `nvidia.com/h100` | Quota 0, no access form; `opportunistic` only |
-| NVIDIA H200 | `nvidia.com/h200` | Quota 0, no access form; `opportunistic` only |
-| NVIDIA GH200 | `nvidia.com/gh200` | Quota 0, no access form; `opportunistic` only (arm64, see below) |
+| NVIDIA H100 | `nvidia.com/h100` | Quota 0, no access form; `opportunistic` or `opportunistic2` only |
+| NVIDIA H200 | `nvidia.com/h200` | Quota 0, no access form; `opportunistic` or `opportunistic2` only |
+| NVIDIA GH200 | `nvidia.com/gh200` | Quota 0, no access form; `opportunistic` or `opportunistic2` only (arm64, see below) |
 | RTX PRO 6000 Blackwell | `nvidia.com/rtx6000bw` | Exclusive use |
 | Qualcomm Cloud AI 100 Ultra | `qualcomm.com/qaic` | One unit = one SoC (~25B-parameter LLMs) |
 

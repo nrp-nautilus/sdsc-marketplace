@@ -9,15 +9,23 @@ Work from the outside in: the Job, then its pods, then the containers.
 ```bash
 kubectl describe pod <pod>                                          # state, scheduling, last events
 kubectl get events --sort-by=.metadata.creationTimestamp | tail -20 # namespace timeline
-kubectl logs <pod> [-c <container>] --previous                      # output of the crashed instance
+kubectl logs <pod> [-c <container>]                                 # output (a failed Job pod keeps its log)
 ```
+
+`--previous` shows the container instance before the last restart. Use it for
+`CrashLoopBackOff`; a Job pod with `restartPolicy: Never` is never restarted, so
+it has no previous instance and plain `kubectl logs` is the right command.
 
 For a Job:
 
 ```bash
-kubectl describe job <job>                 # conditions: Complete, Failed, reason
-kubectl get pods -l job-name=<job> -o wide # every attempt, node, restarts
+kubectl describe job <job>                         # conditions: Complete, Failed, reason
+kubectl get pods -l job-name=<job> -o wide         # every attempt, node, restarts
+kubectl logs -l job-name=<job> --prefix --tail=-1  # full output of every attempt, labeled by pod
 ```
+
+With a label selector `kubectl logs` shows only the last 10 lines of each pod
+unless `--tail` is given.
 
 ---
 
@@ -76,7 +84,8 @@ The object holds code or data. These limits protect etcd, the database the
 whole control plane shares; do not get around them by splitting the file,
 switching from `apply` to `create`, or using `--server-side`. Move the content
 out of the ConfigMap: code into git (clone it in an init container) or an
-image, data onto a PVC (`kubectl cp` through a helper pod) or into S3. See
+image, data into S3 (or onto a PVC through a helper pod if it is a couple of
+MB at most). See
 `storage-and-data.md` → "Moving Data".
 
 ```

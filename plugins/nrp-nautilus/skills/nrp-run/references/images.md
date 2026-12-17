@@ -29,18 +29,34 @@ not yet been run end to end for this skill.
 
 ## Choose how to build
 
-Ask the user before setting anything up. Most users have neither path ready,
-so say what each one takes:
+Three separate questions; do not mix them up when talking to the user:
 
-| Path | What the user needs | Good for |
-|---|---|---|
-| NRP GitLab CI (recommended) | An account at https://gitlab.nrp-nautilus.io and a project there holding the code. Nothing to install locally beyond git | No docker locally; compiled dependencies; an Apple Silicon Mac; images rebuilt on every push |
-| Docker on their machine | docker installed and running, and a registry they can push to that they have logged in to | Users who already build with docker |
+- **Where the image is built:** NRP GitLab CI, or docker on the user's machine.
+- **Where it is stored:** NRP's registry (`gitlab-registry.nrp-nautilus.io`,
+  which needs a project on NRP GitLab), or one the user already uses (GHCR,
+  Docker Hub). The NRP docs recommend NRP's registry to avoid slow downloads
+  from Docker Hub. Images built with local docker can go there too.
+- **Whether the namespace is connected to GitLab** (the GitLab agent for
+  Kubernetes): only needed for CI jobs that deploy into the namespace. Not
+  needed to build, store or pull an image.
 
-If the user already builds with docker, use docker; do not move them to
-GitLab. Either way the image should end up in a registry the nodes can pull
-from. NRP's own (`gitlab-registry.nrp-nautilus.io`) is close to the nodes;
-GHCR or Docker Hub also work.
+Ask, in this order, and take the first that fits:
+
+1. **The code is already in a project on NRP GitLab:** build in that
+   project's CI ("Build in NRP GitLab CI" below). The image lands in NRP's
+   registry.
+2. **The user has docker running on this machine** (ask, or check with
+   `docker info`): build locally ("Build with docker on the user's machine").
+   Push to NRP's registry if they have or want a project on NRP GitLab,
+   otherwise to the registry they already use.
+3. **Neither:** offer to walk them through NRP GitLab (account, project,
+   pushing the code), which needs nothing installed beyond git:
+   `references/gitlab-setup.md`. If they would rather not, and the
+   dependencies install in a minute or two, stay with a stock image and an
+   install at the start of the command.
+
+Before guiding anyone through setup, read `references/gitlab-setup.md`: one
+step at a time, where each step happens, and tokens typed only by the user.
 
 ## A Dockerfile that builds small and fast
 
@@ -60,8 +76,9 @@ the build can go in a first stage of a multi-stage build.
 
 ## Build in NRP GitLab CI
 
-1. The user signs in at https://gitlab.nrp-nautilus.io and creates a project
-   (or uses one they have). The code and the `Dockerfile` go in it.
+1. The code is in a project on https://gitlab.nrp-nautilus.io (to set one
+   up: `references/gitlab-setup.md`, steps 1 to 4). The `Dockerfile` goes in
+   it too.
 2. Add `assets/templates/gitlab-ci-kaniko.yml` as `.gitlab-ci.yml` at the top
    of the project, unchanged: it is the NRP docs template. The shared runners
    need no setup. Its parts:
@@ -111,9 +128,9 @@ Ask for what the build uses: the nodes' disks are shared.
 
 The user logs in to the registry themselves (`docker login <registry>`); never
 handle the password or token. For NRP's registry they need a project on NRP
-GitLab, and its Deploy → Container Registry page shows the login and push
-commands. Then build for Nautilus' x86 nodes and push, as the docs' docker
-variant does:
+GitLab and a personal access token: `references/gitlab-setup.md`, step 6.
+Then build for Nautilus' x86 nodes and push, as the docs' docker variant
+does:
 
 ```bash
 docker buildx build --platform linux/amd64 --provenance=false -t <registry>/<path>:<tag> --push .
@@ -137,18 +154,9 @@ Use the commit tag, not `latest`: a rerun then gets the same code.
 
 ## Private projects
 
-A private project's image needs a pull secret. In the project, the user
-creates a deploy token with `read_registry` (Settings → Repository → Deploy
-tokens) and makes a `docker-registry` Secret named `regcred` from it in their
-own terminal, typing the token where the shell does not record it:
-
-```bash
-read -rs REGISTRY_TOKEN
-kubectl -n <namespace> create secret docker-registry regcred --docker-server=gitlab-registry.nrp-nautilus.io/<group>/<project> --docker-username=<deploy token username> --docker-password="$REGISTRY_TOKEN"
-unset REGISTRY_TOKEN
-```
-
-The deploy token username looks like `gitlab+deploy-token-123`. The Job
+A private project's image needs a pull secret: a deploy token with
+`read_registry`, turned into a `docker-registry` Secret named `regcred` by the
+user in their own terminal (`references/gitlab-setup.md`, step 5). The Job
 names the Secret:
 
 ```yaml
@@ -175,10 +183,7 @@ the same `buildx create`.
 
 nrp-run builds the image in CI and submits the Job from the user's machine.
 Nothing more is needed for that. If the user wants every push to also roll
-out a Deployment or submit a Job, that is the GitLab agent for Kubernetes:
-https://nrp.ai/documentation/userdocs/development/k8s-integration/. It is set
-up once per namespace with Helm, by someone who can create RoleBindings
-there, and the user stores the agent token themselves. Do not use the older
-certificate-based connection, which GitLab deprecated. Anyone who can run a
-pipeline in an authorized project can then change the namespace, so set it
-up only when the user asks for it.
+out a Deployment or submit a Job, that is the GitLab agent for Kubernetes,
+set up once per namespace: `references/gitlab-setup.md`, step 7, which
+follows https://nrp.ai/documentation/userdocs/development/k8s-integration/.
+Do not use the older certificate-based connection, which GitLab deprecated.
