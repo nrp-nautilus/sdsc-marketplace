@@ -3,8 +3,7 @@
 Read this when the code needs an image of its own: heavy or compiled
 dependencies, many pods, or reuse across runs. Everything here follows the
 NRP docs pages "Building in GitLab", "Private Repos" and "K8s GitLab
-Integration". The CI build has been run end to end once with this skill; the
-local docker build has not.
+Integration".
 
 ## Contents
 

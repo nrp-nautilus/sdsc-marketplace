@@ -15,11 +15,11 @@ Facts the skills rely on, and when they were checked:
 - 2026-11-15: admission behaviour checked with server-side dry runs (`validation/nrp-admission/`); GH200 taint key
   `nautilus.io/hardware`; in the week before, about 2,100 pods were created an hour and 57% of finished pods ran
   under a minute; ConfigMaps in user namespaces held 2.8 GiB of a 6 GiB etcd.
-- 2026-11-24: skills compared with the NRP docs and llms.txt; `kubectl cp` limited to a couple of MB; ephemeral
+- 2026-11-24: skills compared with the NRP docs; `kubectl cp` limited to a couple of MB; ephemeral
   storage default checked (limit 50Gi, request 0); Ingress page and namespaces checked; the JupyterHub values
   template and the GitLab kaniko template copied; Zero to JupyterHub chart 3.3.7 rejects `httpRoute`, 4.3.0 and
   later accept it.
-- 2026-11-24: the GitLab CI image build run end to end once (agent study).
+- 2026-11-24: the GitLab CI image build run end to end once.
 - 2026-12-17: GitLab sign-in page offers Authentik, GitHub, Google and GitLab.com, no Register link; fair-use
   limits re-read; the `kimi` model retired.
 
