@@ -45,10 +45,13 @@ ARCH=amd64
 VER="$(curl -fsSL https://api.github.com/repos/int128/kubelogin/releases/latest | jq -r .tag_name)"
 curl -fsSL -o kubelogin.zip "https://github.com/int128/kubelogin/releases/download/${VER}/kubelogin_linux_${ARCH}.zip"
 unzip -o kubelogin.zip kubelogin && rm kubelogin.zip
+mkdir -p ~/.local/bin
 install -m 0755 kubelogin ~/.local/bin/kubectl-oidc_login && rm kubelogin
 ```
 
-Check: `kubectl oidc-login --help`.
+Check: `kubectl oidc-login --help`. If kubectl reports `unknown command "oidc-login"`,
+`~/.local/bin` is not on your `PATH` yet: run `export PATH="$HOME/.local/bin:$PATH"`
+and add that line to your shell profile (`~/.bashrc` or `~/.zshrc`).
 
 ## kubeconfig
 
@@ -61,9 +64,13 @@ If `~/.kube/config` does not exist yet, save it there directly. Otherwise
 merge it so other clusters are kept:
 
 ```bash
-KUBECONFIG=~/.kube/config:~/.kube/nautilus.config kubectl config view --flatten > ~/.kube/config.merged \
+(umask 077 && KUBECONFIG=~/.kube/config:~/.kube/nautilus.config kubectl config view --flatten --raw > ~/.kube/config.merged) \
   && mv ~/.kube/config.merged ~/.kube/config && chmod 600 ~/.kube/config
 ```
+
+`--flatten --raw` copies the other clusters' credentials as they are (plain
+`kubectl config view` would redact them), and `umask 077` keeps the merged
+file private while it is written.
 
 Then:
 
@@ -87,6 +94,28 @@ Add these to the `args` of the `oidc-login get-token` exec entry in the kubeconf
 
 Tokens last about 30 minutes and renew automatically. After joining a
 namespace (or if access looks stale), run `kubectl oidc-login clean`.
+
+## A ServiceAccount for an Agent
+
+By default an agent uses your own login and can do whatever you can in every
+namespace you belong to. To give it less, a namespace **admin** can create a
+ServiceAccount with a narrow Role in one namespace and hand the agent a
+kubeconfig for it. Members cannot do this themselves: only admins can create
+Roles and RoleBindings.
+
+- Worth it when you hold broad rights (namespace admin, many namespaces, cluster
+  staff), for an agent that runs unattended, and for any agent that runs inside
+  the cluster. The `default` ServiceAccount has no API token, so a pod that
+  calls the Kubernetes API needs its own ServiceAccount anyway.
+- Do not bind it to `edit` or `admin`: on NRP `edit` can impersonate every
+  ServiceAccount in the namespace. Grant the verbs the agent needs (Jobs, pod
+  logs) and leave out ConfigMaps and Secrets.
+- Workloads it creates are recorded under `system:serviceaccount:<ns>:<name>`
+  in the `nrp.ai/username` annotation, not under your identity, so name the
+  ServiceAccount for its owner.
+- A ServiceAccount limits what the agent can call. It does not limit what the
+  Jobs it creates can do inside the namespace, and it does not protect the
+  cluster from the patterns in the hard rules.
 
 ## Other Entry Points
 
