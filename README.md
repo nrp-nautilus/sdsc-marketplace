@@ -92,7 +92,6 @@ Neither replaces admission control on the cluster: an agent that talks to the AP
 
 ## Also in this repository
 
-- [`demo/`](demo) — a presenter's script for showing the plugin, with a sample project and deliberately bad manifests.
 - [`validation/nrp-admission/`](validation/nrp-admission) — dated transcripts of what Nautilus' admission does, from server-side dry runs.
 - [`tests/`](tests) — unit tests for the preflight script.
 
