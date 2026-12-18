@@ -126,6 +126,11 @@ Say for each step where it happens (a web page, or the user's terminal with a
   must contain `jupyterhub` and `jupyterlab` (or `notebook`); start from a
   `quay.io/jupyter/*` image or an NRP scientific image. Building it: the
   `nrp-run` skill (`nrp-run/references/images.md`).
+- **NRP's PyTorch image:** `gitlab-registry.nrp-nautilus.io/nrp/scientific-images/python`,
+  Jupyter's `pytorch-notebook` with common ML packages added. Pin a release tag:
+  `v1.6.0` for CPU profiles, `cuda-v1.6.0` for GPU profiles. The GPU image is
+  about 15 GB, so the first server on each node starts slowly. Other tags:
+  https://gitlab.nrp-nautilus.io/nrp/scientific-images/python/container_registry.
 - **Home volumes:** one `rook-ceph-block` PVC per user (`storage.capacity`,
   5Gi in the template). Keep `singleuser.extraNodeAffinity` on the region of
   the storage class (the template pins `us-west` for `rook-ceph-block`).
