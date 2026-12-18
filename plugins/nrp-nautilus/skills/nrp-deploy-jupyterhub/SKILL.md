@@ -82,13 +82,14 @@ Say for each step where it happens (a web page, or the user's terminal with a
      hub:
        config:
          CILogonOAuthenticator:
-           client_id: <client ID from CILogon>
-           client_secret: <client secret from CILogon>
+           client_id: "<client ID from CILogon>"
+           client_secret: "<client secret from CILogon>"
      proxy:
-       secretToken: <output of: openssl rand -hex 32>
+       secretToken: "<run openssl rand -hex 32 and paste the output>"
      ```
 
-     The user fills it in with an editor. Do not read it back.
+     Keep the quotes: the file must stay valid YAML. The user fills it in
+     with an editor. Do not read it back.
 5. **Chart version.** The docs name chart `3.3.7`, but that version
    rejects the template's `httpRoute` section ("additional properties
    'httpRoute' not allowed"); 4.3.0 and later accept it (4.4.5 was newest).
