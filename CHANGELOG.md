@@ -2,6 +2,11 @@
 
 Dates of checks and NRP changes live here, not in the skills. Each skill's header keeps one `checked:` date.
 
+## nrp-nautilus 0.3.1
+
+`nrp` says where to look for topics the skills do not cover: `llms.txt` first, then a search of `llms-full.txt`,
+and Context7 only where the agent already has it. `nrp-llm` points to `llms.txt`.
+
 ## nrp-nautilus 0.3.0
 
 Skills `nrp-run`, `nrp-llm` and `nrp-deploy-jupyterhub`; the preflight script and the Claude Code hook; tests and

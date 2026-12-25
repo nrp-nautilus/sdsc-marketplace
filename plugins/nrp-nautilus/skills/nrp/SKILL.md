@@ -198,6 +198,33 @@ classes, S3 clients and moving files in and out: `references/storage.md`.
 deadline, a TTL): `job-cpu.yaml`, `job-gpu.yaml`, `job-indexed.yaml`,
 `job-git.yaml`, `pvc-cephfs.yaml`, `pod-interactive.yaml`.
 
+## When the skills do not cover it
+
+These skills are a summary. For a topic they leave out, or a limit, GPU type
+or model name that may have changed, read the NRP docs before answering; do not
+guess, and tell the user which page you relied on.
+
+1. Start with https://nrp.ai/llms.txt: NRP's rules for AI assistants, with
+   links to the pages behind them. Open the page that fits.
+2. No page fits: search the full docs, https://nrp.ai/llms-full.txt. It is
+   about 1 MB, too long to load whole, and web fetch tools cut it off.
+   Download it and search it:
+
+   ```bash
+   curl -fsSL https://nrp.ai/llms-full.txt -o /tmp/nrp-docs.txt
+   grep -n -i '<topic>' /tmp/nrp-docs.txt    # then read around the matches
+   ```
+
+   Each page starts with a `# Title` line. Links in it that start with
+   `/documentation/` are on https://nrp.ai.
+
+3. Context7, only if its tools are already available: library
+   `/llmstxt/nrp_ai_llms-full_txt`. Its copy can be weeks old, so confirm
+   policies and limits on nrp.ai. Do not ask the user to install it.
+
+If the docs and a skill disagree, follow the stricter of the two and tell the
+user. Nothing found: say so and point to NRP support.
+
 ## Help
 
 - Usage and violations: https://nrp.ai/userinfo. Grafana: https://grafana.nrp-nautilus.io
