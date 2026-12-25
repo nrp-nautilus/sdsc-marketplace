@@ -38,7 +38,7 @@ Install the plugin:
 claude plugin install nrp-nautilus@sdsc-marketplace
 ```
 
-Check it. `nrp-nautilus` should show version 0.3.0 and "enabled":
+Check it. `nrp-nautilus` should show version 0.3.1 and "enabled":
 
 ```bash
 claude plugin list

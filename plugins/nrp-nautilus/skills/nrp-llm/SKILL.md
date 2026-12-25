@@ -149,6 +149,9 @@ through that endpoint; try the one you chose before relying on it.
 
 ## Docs
 
+For anything not covered here, start from https://nrp.ai/llms.txt, which links to
+the current NRP docs.
+
 - Overview: https://nrp.ai/documentation/userdocs/ai/llm-managed/
 - API access: https://nrp.ai/documentation/userdocs/ai/llm-managed/api-access/
 - Fair use: https://nrp.ai/documentation/userdocs/ai/llm-managed/fair-use/
